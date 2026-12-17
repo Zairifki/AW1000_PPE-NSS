@@ -22,7 +22,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
-      WORK: ${{ runner.temp }}/hornet-aw1000-work
       REPORT: ${{ github.workspace }}/reports
       OUTPUT: ${{ github.workspace }}/candidate
     steps:
@@ -38,6 +37,7 @@ jobs:
             build) test "$CONFIRM" = BUILD_AW1000 ;;
             *) exit 1 ;;
           esac
+          printf "WORK=%s/hornet-aw1000-work\n" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
