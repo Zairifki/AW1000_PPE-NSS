@@ -1,0 +1,9 @@
+src-link aw1000 /work/aw1000-feed
+src-link nss /work/nss-packages
+src-git luci https://github.com/JuliusBairaktaris/luci.git^9c746a7ba8f2e8f0624a70d125a81279ed714813
+src-git footstrap https://github.com/VizzleTF/luci-theme-footstrap.git^fa481c3ef698dad754fff26df00177ccb0795c92
+src-git footstrap_files https://github.com/VizzleTF/luci-app-footstrap-files.git^8b63fd83313e5b5baf2ac96ac8e69fdb6ddac84d
+src-git luci_smstool https://github.com/4IceG/luci-app-sms-tool-js.git^0bd41a0b64fa9a41272f391fcd0900fc1115af6e
+src-git awvoice https://github.com/Pr0Luci/openwrt-aw1000-voice-awvoice.git^84db22c4204f526ac002194933605273f1c2c55a
+src-git amneziawg https://github.com/2Grey/awg-openwrt.git^c0abb7ffbc2a65a6a6a739d0644304433a4eb745
+src-git carbon https://github.com/mrjoechen/luci-theme-carbon.git^4e89827f5a4bb8cd28951105286149c4ae5380f3

@@ -1,0 +1,5 @@
+# directory repository commit
+openwrt https://github.com/JuliusBairaktaris/openwrt-ppe-nss.git 618dace8e8c48f0ffbc206ba30a314d2915bc13d
+aw1000-feed https://github.com/Zairifki/aw1000-feed.git 0dacd1ceb21d2005d79de6b4df10ee4108872f20
+nss-packages https://github.com/JuliusBairaktaris/nss-packages.git 1f60d7e9409930bbd298eae1831c5b76d21eb1d2
+builder-reference https://github.com/JuliusBairaktaris/Qualcommax_NSS_Builder.git f318bbf6fe7d0942cc9d42cbeef0fbd4e4757d99

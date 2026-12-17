@@ -1,0 +1,11 @@
+#!/bin/sh /etc/rc.common
+START=98
+start() {
+	for policy in /sys/devices/system/cpu/cpufreq/policy*; do
+		[ -w "$policy/scaling_governor" ] || continue
+		[ -r "$policy/scaling_available_governors" ] || continue
+		grep -qw performance "$policy/scaling_available_governors" || continue
+		printf '%s\n' performance > "$policy/scaling_governor" ||
+			logger -t hornet-performance "Unable to set ${policy##*/}"
+	done
+}

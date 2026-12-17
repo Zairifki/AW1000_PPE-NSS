@@ -1,0 +1,92 @@
+name: HornetWRT PPE-NSS manual preparation and build
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "prepare = audit and defconfig only; build = compile firmware"
+        type: choice
+        options: [prepare, build]
+        default: prepare
+      confirm:
+        description: "For build only, enter BUILD_AW1000 after reviewing the preparation report"
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: aw1000-ppe-manual
+  cancel-in-progress: false
+jobs:
+  aw1000:
+    if: github.repository == 'Zairifki/AW1000_PPE-NSS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      WORK: ${{ runner.temp }}/hornet-aw1000-work
+      REPORT: ${{ github.workspace }}/reports
+      OUTPUT: ${{ github.workspace }}/candidate
+    steps:
+      - name: Require explicit confirmation for full compilation
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+        shell: bash
+        run: |
+          set -eu
+          case "$MODE" in
+            prepare) ;;
+            build) test "$CONFIRM" = BUILD_AW1000 ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate repository scripts
+        run: |
+          set -eu
+          for f in scripts/*.sh tests/*.sh overlay/etc/init.d/*; do
+            bash -n "$f"
+          done
+          python3 -m py_compile scripts/prepare.py
+          bash tests/static.sh
+      - name: Free disk for firmware compilation on the disposable hosted runner
+        if: inputs.mode == 'build'
+        run: |
+          set -eu
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h "$RUNNER_TEMP"
+          test "$(df -BG --output=avail "$RUNNER_TEMP" | tail -1 | tr -dc '0-9')" -ge 25
+      - name: Prepare pinned sources, verified APKs, feeds and defconfig (no firmware compilation)
+        run: bash scripts/prepare-build.sh "$WORK" "$REPORT"
+      - name: Require review of suspicious source or APK metadata matches
+        if: inputs.mode == 'build'
+        run: |
+          set -eu
+          if grep -Ei 'Byte[-_ ]?(Ultra|WRT)|26\.293\.13009|61e876e|github\.com/Byte[-_]' "$REPORT"/source-*.txt; then
+            echo 'Explicit branding/version hit; review source audit before building.'
+            exit 1
+          fi
+          test ! -s "$REPORT/mods/branding-matches.txt"
+          for f in "$REPORT/mods/"*-payload-matches.txt; do test ! -s "$f"; done
+      - name: Compile AW1000 candidate (only in explicitly confirmed build mode)
+        if: inputs.mode == 'build'
+        run: |
+          set -euo pipefail
+          bash scripts/container.sh "$WORK" -c 'set -e; make download -j8; jobs=$(nproc); [ "$jobs" -le 4 ] || jobs=4; make -j"$jobs" || make -j1 V=s' 2>&1 | tee "$REPORT/build.log"
+          bash scripts/collect.sh "$WORK" "$OUTPUT"
+      - name: Retain audits and build logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hornet-ppe-audit
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Retain firmware candidate without publishing a release
+        if: success() && inputs.mode == 'build'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hornet-ppe-aw1000-candidate
+          path: candidate/
+          retention-days: 14
+          if-no-files-found: error

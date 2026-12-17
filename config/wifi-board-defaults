@@ -1,0 +1,8 @@
+# AW1000 first-boot defaults. Existing wireless configuration is preserved.
+. /lib/functions/uci-defaults.sh
+board_config_update
+ucidef_set_country MY
+ucidef_set_wireless 2g "HornetWrt_2.4GHz" "psk2" "password"
+ucidef_set_wireless 5g "HornetWrt_5GHz" "psk2" "password"
+board_config_flush
+exit 0
